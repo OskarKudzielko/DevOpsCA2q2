@@ -1,0 +1,580 @@
+    1  ./validate-data.sh "John Doe" 1234567890
+    2  mkdir -p .github/workflows
+    3  cat << 'EOF' > .github/workflows/basictests.yml
+    4  name: Basic Validation Tests
+    5  on:
+    6    push:
+    7  jobs:
+    8    lab9-basic-tests:
+    9      runs-on: ubuntu-latest
+   10      steps:
+   11        - name: Checkout repository code
+   12          uses: actions/checkout@v4
+   13        - name: Ensure script is executable
+   14          run: chmod +x validate-data.sh
+   15        - name: Run Test 1 (Valid inputs - expects PASS)
+   16          run: |
+   17            output=$(./validate-data.sh "John Doe" 1234567890)
+   18            echo "Test 1 Output: $output"
+   19            [ "$output" = "PASS" ]
+   20        - name: Run Test 2 (Name too long - expects FAIL)
+   21          run: |
+   22            output=$(./validate-data.sh "Bartholomew Roberts" 1234567890)
+   23            echo "Test 2 Output: $output"
+   24            [ "$output" = "FAIL" ]
+   25        - name: Run Test 3 (Mobile too long - expects FAIL)
+   26          run: |
+   27            output=$(./validate-data.sh "Jane Smith" 123456789012)
+   28            echo "Test 3 Output: $output"
+   29            [ "$output" = "FAIL" ]
+   30  EOF
+   31  git add validate-data.sh .github/workflows/basictests.yml
+   32  git commit -m "Added validation script and lab 9 workflow tests"
+   33  git push
+   34  git push -u origin main
+   35  git push
+   36  git push -u origin main
+   37  git remote set-url origin https://github.com/OskarKudzielko/lab9
+   38  git push -u origin main
+   39  cd ~ && rm -rf .git
+   40  mkdir -p ~/lab9/.github/workflows && cd ~/lab9
+   41  cp ~/validate-data.sh . && cp ~/.github/workflows/basictests.yml .github/workflows/
+   42  git init -b main
+   43  git remote add origin https://github.com
+   44  git remote add origin https://github.com/OskarKudzielko/lab9.git
+   45  git remote set-url origin https://github.com/OskarKudzielko/lab9.git
+   46  git add validate-data.sh .github/workflows/basictests.yml
+   47  git commit -m "Add validation script and lab9-basic-tests workflow"
+   48  git push -u origin main
+   49  git remote -v
+   50  git checkout -b test
+   51  cat << 'EOF' > validate-data.sh
+   52  #!/bin/bash
+   53  # Check if both arguments are provided
+   54  if [ $# -ne 2 ]; then
+   55      echo "FAIL"
+   56      exit 1
+   57  fi
+   58  name="$1"
+   59  mobile="$2"
+   60  # Check if name is <= 20 chars AND mobile is <= 10 chars
+   61  if [ ${#name} -le 20 ] && [ ${#mobile} -le 10 ]; then
+   62      echo "PASS"
+   63  else
+   64      echo "FAIL"
+   65  fi
+   66  EOF
+   67  chmod +x validate-data.sh
+   68  cat << 'EOF' > .github/workflows/basictests.yml
+   69  name: Basic Validation Tests
+   70  on:
+   71    push:
+   72      branches:
+   73        - main
+   74        - test
+   75  jobs:
+   76    lab9-basic-tests:
+   77      runs-on: ubuntu-latest
+   78      steps:
+   79        - name: Checkout repository code
+   80          uses: actions/checkout@v4
+   81        - name: Ensure script is executable
+   82          run: chmod +x validate-data.sh
+   83        - name: Run Test 1 (Valid inputs - expects PASS)
+   84          run: |
+   85            output=$(./validate-data.sh "John Doe" 1234567890)
+   86            echo "Test 1 Output: $output"
+   87            [ "$output" = "PASS" ]
+   88        - name: Run Test 2 (Name too long > 20 chars - expects FAIL)
+   89          run: |
+   90            output=$(./validate-data.sh "Bartholomew Roberts Jr." 1234567890)
+   91            echo "Test 2 Output: $output"
+   92            [ "$output" = "FAIL" ]
+   93        - name: Run Test 3 (Mobile too long > 10 chars - expects FAIL)
+   94          run: |
+   95            output=$(./validate-data.sh "Jane Smith" 123456789012)
+   96            echo "Test 3 Output: $output"
+   97            [ "$output" = "FAIL" ]
+   98  EOF
+   99  git add validate-data.sh .github/workflows/basictests.yml
+  100  git commit -m "Increased length to 20 and fixed workflows"
+  101  git push -u origin test
+  102  git status
+  103  history > history.txt
+  104  git status
+  105  git add history.txt
+  106  git commit -m "Added history"
+  107  git push origin test
+  108  git checkout main
+  109  git merge test
+  110  git push origin main
+  111  ls -l
+  112  tar xvf doc.tar
+  113  cd docker-bash
+  114  ls -l
+  115  cat dockerfile
+  116  docker build -t bash .
+  117  docker run -t bash
+  118  cd ..
+  119  cd docker-your-bash
+  120  nano dockerfile
+  121  docker build -t ur-bash .
+  122  ls -la
+  123  ls -la ..
+  124  nano dockefile
+  125  docker build -t ur-bash .
+  126  nano dockerfile
+  127  docker build -t ur-bash .
+  128  docker run --name ur-bash ur-bash
+  129  nano dockerfile
+  130  docker run --name ur-bash ur-bash
+  131  docker rm ur-bash
+  132  docker ps -a
+  133  docker build -t ur-bash .
+  134  docker run --name ur-bash ur-bash
+  135  docker images
+  136  cd ..
+  137  ls -l
+  138  cd docker-py2test
+  139  docker build -t py2test .
+  140  docker run --name py2test py2test
+  141  cd ..
+  142  cd docker-py3test
+  143  nano dockerfile
+  144  docker build -t py3test .
+  145  docker run --name py3test py3test
+  146  cd ~
+  147  docker run --name cassandra-lab -p 9042:9042 -d cassandra:latest
+  148  docker exec -it cassandra-lab cqlsh
+  149  docker ps
+  150  docker exec -it cassandra-lab cqlsh
+  151  docker ps
+  152  docker exec -it cassandra-lab cqlsh
+  153  docker run --name cassandra-ca -p 9042:9042 -v cassandra_data:/var/lib/cassandra -d cassandra:latest
+  154  nano ~/flights.cql
+  155  docker ps
+  156  docker exec -it cassandra-ca cqlsh
+  157  docker stop cassandra-ca
+  158  mkdir -p ~/cassandra_data
+  159  docker run --rm -v cassandra_data:/from -v ~/cassandra_data:/to alpine sh -c "cp -a /from/. /to/"
+  160  ls ~/cassandra_data
+  161  docker rm cassandra-ca
+  162  docker volume rm cassandra_data
+  163  docker run --name cassandra-ca -p 9042:9042 -v ~/cassandra_data:/var/lib/cassandra -d cassandra:latest
+  164  docker exec -it cassandra-ca cqlsh
+  165  docker stop cassandra-ca
+  166  git clone https://github.com/OskarKudzielko/lab11capractise.git
+  167  echo "# lab11capractise" >> README.md
+  168  git init
+  169  git add README.md
+  170  git commit -m "first commit"
+  171  git branch -M main
+  172  git remote add origin https://github.com/OskarKudzielko/lab11capractise.git
+  173  git push -u origin main
+  174  ls
+  175  cd lab11capractise
+  176  ls
+  177  ls -l
+  178  git clone https://github.com/OskarKudzielko/lab9capractise.git
+  179  ls
+  180  cd lab9capractise
+  181  cat << 'EOF' > validate-data.sh
+  182  #!/bin/bash
+  183  if [ $# -ne 2 ]
+  184  then
+  185      echo "FAIL"
+  186      exit 1
+  187  fi
+  188  name="$1"
+  189  mobile="$2"
+  190  if [ ${#name} -le 15 ] && [ ${#mobile} -le 10 ]
+  191  then
+  192      echo "PASS"
+  193  else
+  194      echo "FAIL"
+  195  fi
+  196  EOF
+  197  chmod +x validate-data.sh
+  198  cat validate-data.sh
+  199  bash validate-data.sh
+  200  echo "# lab9capractise" >> README.md
+  201  git init
+  202  git add README.md
+  203  git commit -m "first commit"
+  204  git branch -M main
+  205  git remote add origin https://github.com/OskarKudzielko/lab9capractise.git
+  206  git push -u origin main
+  207  git status
+  208  git add .
+  209  git commit -m "Added validate data"
+  210  git push origin main
+  211  git status
+  212  git pull
+  213  git push origin main
+  214  mkdir -p .github/workflows
+  215  cat << 'EOF' > .github/workflows/basictests.yml
+  216  name: Basic Tests
+  217  on:
+  218    push:
+  219      branches: [ main ]
+  220    pull_request:
+  221      branches: [ main ]
+  222  jobs:
+  223    lab9-basic-tests:
+  224      runs-on: ubuntu-latest
+  225      steps:
+  226        - name: Checkout code
+  227          uses: actions/checkout@v4
+  228        - name: Make validate-data.sh executable
+  229          run: chmod +x validate-data.sh
+  230        - name: Test 1 - Valid name and mobile (Expect PASS)
+  231          run: |
+  232            result=$(./validate-data.sh "John" "0871234567")
+  233            echo "Output: $result"
+  234            [ "$result" = "PASS" ]
+  235        - name: Test 2 - Name > 15 chars (Expect FAIL)
+  236          run: |
+  237            result=$(./validate-data.sh "VeryLongNameOverFifteen" "0871234567")
+  238            echo "Output: $result"
+  239            [ "$result" = "FAIL" ]
+  240        - name: Test 3 - Mobile > 10 chars (Expect FAIL)
+  241          run: |
+  242            result=$(./validate-data.sh "John" "08712345678999")
+  243            echo "Output: $result"
+  244            [ "$result" = "FAIL" ]
+  245  EOF
+  246  git status
+  247  git add .
+  248  git commit -m "Added yaml file"
+  249  git push origin main
+  250  git pull --rebase origin main
+  251  git push origin main
+  252  git push -f origin main
+  253  ls
+  254  git status
+  255  cd .
+  256  cd ~
+  257  ls
+  258  git clone https://github.com/OskarKudzielko/lab9capractise2.git
+  259  ls
+  260  cd lab9practise2
+  261  cd lab9capractise2
+  262  ssh-keygen -t ed25519 "oskar.kudzielko23@gmail.com"
+  263  ssh-keygen -t ed25519 -C "oskar.kudzielko23@gmail.com
+  264  eval "$(ssh-agent -s)"
+  265  ssh-add ~/.ssh/id_ed25519
+  266  ssh-keygen -t ed25519 -C "oskar.kudzielko23@gmail.com"
+  267  eval "$(ssh-agent -s)"
+  268  ssh-add ~/.ssh/id_ed25519
+  269  cat ~/.ssh/id_ed25519.pub
+  270  ssh -T git@github.com
+  271  git remote -v
+  272  echo "# lab9capractise2" >> README.md
+  273  git init
+  274  git add README.md
+  275  git commit -m "first commit"
+  276  git branch -M main
+  277  git remote add origin git@github.com:OskarKudzielko/lab9capractise2.git
+  278  git push -u origin main
+  279  cat << 'EOF' > validate-data.sh
+  280  #!/bin/bash
+  281  name="$1"
+  282  mobile="$2"
+  283  namelen=$(echo -n "$name" | wc -m)
+  284  mobilelen=$(echo -n "$mobile" | wc -m)
+  285  if [ "$namelen" -gt 15 ] || [ "$mobilelen" -gt 10 ]
+  286  then
+  287      echo "FAIL"
+  288  else
+  289      echo "PASS"
+  290  fi
+  291  EOF
+  292  chmod +x validate-data.sh
+  293  mkdir -p .github/workflows
+  294  cat << 'EOF' > .github/workflows/basictests.yml
+  295  name: Basic Tests
+  296  on:
+  297    push:
+  298      branches: [ main ]
+  299  jobs:
+  300    lab9-basic-tests:
+  301      runs-on: ubuntu-latest
+  302      steps:
+  303        - name: Checkout code
+  304          uses: actions/checkout@v4
+  305        - name: Test 1 - Valid boundary (Expect PASS)
+  306          run: |
+  307            res=$(bash validate-data.sh "pearse mccarthy" "0831122334")
+  308            echo "$res"
+  309            [ "$res" = "PASS" ]
+  310        - name: Test 2 - Mobile 11 chars (Expect FAIL)
+  311          run: |
+  312            res=$(bash validate-data.sh "pearse mccarthy" "08311223344")
+  313            echo "$res"
+  314            [ "$res" = "FAIL" ]
+  315        - name: Test 3 - Name 16 chars (Expect FAIL)
+  316          run: |
+  317            res=$(bash validate-data.sh "pearseT mccarthy" "0831122334")
+  318            echo "$res"
+  319            [ "$res" = "FAIL" ]
+  320  EOF
+  321  git status
+  322  git add validate-data.sh .github/workflows/basictests.yml
+  323  git commit -m "Add validate-data.sh and basic tests"
+  324  git push origin main
+  325  git checkout -b test
+  326  cat << 'EOF' > validate-data.sh
+  327  #!/bin/bash
+  328  name="$1"
+  329  mobile="$2"
+  330  namelen=$(echo -n "$name" | wc -m)
+  331  mobilelen=$(echo -n "$mobile" | wc -m)
+  332  if [ "$namelen" -gt 20 ] || [ "$mobilelen" -gt 10 ]
+  333  then
+  334      echo "FAIL"
+  335  else
+  336      echo "PASS"
+  337  fi
+  338  EOF
+  339  git status
+  340  git add .
+  341  git commit -m "Modified validate data to 20"
+  342  git push -u origin test
+  343  cat << 'EOF' > .github/workflows/basictests.yml
+  344  name: Basic Tests
+  345  on:
+  346    push:
+  347      branches: [ main, test ]
+  348  jobs:
+  349    lab9-basic-tests:
+  350      runs-on: ubuntu-latest
+  351      steps:
+  352        - name: Checkout code
+  353          uses: actions/checkout@v4
+  354        - name: Test 1 - Valid boundary (Expect PASS)
+  355          run: |
+  356            res=$(bash validate-data.sh "pearse mccarthy" "0831122334")
+  357            echo "$res"
+  358            [ "$res" = "PASS" ]
+  359        - name: Test 2 - Mobile 11 chars (Expect FAIL)
+  360          run: |
+  361            res=$(bash validate-data.sh "pearse mccarthy" "08311223344")
+  362            echo "$res"
+  363            [ "$res" = "FAIL" ]
+  364        - name: Test 3 - Name 16 chars now passes under 20 limit (Expect PASS)
+  365          run: |
+  366            res=$(bash validate-data.sh "pearseT mccarthy" "0831122334")
+  367            echo "$res"
+  368            [ "$res" = "PASS" ]
+  369  EOF
+  370  git status
+  371  git add .
+  372  git commit -m "Modified yaml file"
+  373  git push -u origin test
+  374  git checkout main
+  375  git merge test
+  376  git push origin main
+  377  cd ~
+  378  ls
+  379  cd docker-bash
+  380  ls
+  381  cat dockerfile
+  382  docker ps -a
+  383  docker build -t bash .
+  384  docker run -t bash
+  385  ls
+  386  cd ~
+  387  ls
+  388  cd docker-your-bash
+  389  cat << 'EOF' > Dockerfile
+  390  FROM ubuntu:latest
+  391  WORKDIR /app
+  392  COPY urhello.sh .
+  393  RUN chmod +x urhello.sh
+  394  CMD ["./urhello.sh"]
+  395  EOF
+  396  docker build -t ur-bash .
+  397  cat << 'EOF' > Dockerfile
+  398  FROM ubuntu:latest
+  399  WORKDIR /app
+  400  COPY urhellow.sh .
+  401  RUN chmod +x urhellow.sh
+  402  CMD ["./urhellow.sh"]
+  403  EOF
+  404  docker build -t ur-bash .
+  405  docker run -t ur-bash
+  406  docker run --name ur-bash ur-bash
+  407  cat dockerfile
+  408  nano dockerfile
+  409  docker run -t ur-bash
+  410  cat dockerfile
+  411  nano dockerfile
+  412  docker ps -a
+  413  docker rm ur-bash
+  414  docker ps -a
+  415  docker rm ur-bash
+  416  docker ps -a
+  417  docker build -t ur-bash .
+  418  docker run -t --name ur-bash ur-bash
+  419  cd ~
+  420  ls
+  421  cd docker-py2test
+  422  cat dockerfile
+  423  cat main.py
+  424  docker build -t py2test .
+  425  docker run -t py2test
+  426  cd ~
+  427  ls
+  428  cd docker-py3test
+  429  cat dockerfile
+  430  nano dockerfile
+  431  cd ~
+  432  docker ps -a
+  433  docker run -t ubuntu-bash .
+  434  docker run -it debian bash .
+  435  docker ps -a
+  436  docker build -t debian bash .
+  437  docker buildx build
+  438  docker buildx build --help
+  439  docker pull fedora
+  440  docker pull debian
+  441  git clone git@github.com:OskarKudzielko/lab9capractise.git
+  442  git clone git@github.com:OskarKudzielko/lab9capractise.git test
+  443  ls
+  444  git status
+  445  git clone https://github.com/pearse1104/devopsCA2q1.git
+  446  ls
+  447  ls -l
+  448  cd devopsCA2q1
+  449  ls -l
+  450  git status
+  451  git clone https://github.com/pearse1104/devopsCA2q1
+  452  ls -l
+  453  git status
+  454  git remote add origin https://github.com/OskarKudzielko/DevOpsCA2q1.git
+  455  git branch -M main
+  456  git push -u origin main
+  457  ls -l
+  458  rm devopsCA2q1
+  459  cat index.html
+  460  nano index.html
+  461  git status
+  462  nano cicd.yml
+  463  git status
+  464  git add cicd.yml
+  465  git commit -m "Cicd file added"
+  466  git push origin main
+  467  git status
+  468  git remote add origin https://github.com/OskarKudzielko/DevOpsCA2q1.git
+  469  git remote set origin git remote add origin https://github.com/OskarKudzielko/DevOpsCA2q1.git
+  470  git remote -v
+  471  git remote set-url https://github.com/OskarKudzielko/DevOpsCA2q1.git
+  472  git remote set-url origin https://github.com/OskarKudzielko/DevOpsCA2q1.git
+  473  git status
+  474  git remote -v
+  475  git add index.html
+  476  git commit -m "Added index.html"
+  477  git push -u origin main
+  478  nano cicd.yml
+  479  whoami > Me.txt
+  480  history > History.txt
+  481  git status
+  482  git add History.txt Me.txt
+  483  git commit -m "Added history and me to repo"
+  484  git push origin main
+  485  git status
+  486  git push -u origin main
+  487  git pull
+  488  git push
+  489  git config pull.rebase false
+  490  git pull
+  491  git push -u origin main
+  492  nano index.html
+  493  git status
+  494  git add index.html
+  495  git commit -m "Added index file to check if cicd works v2"
+  496  git push -u origin main
+  497  nano cicd.yml
+  498  ls
+  499  nano index.html
+  500  git status
+  501  git add index.html
+  502  git commit -m "Fixed cicd checking cicd now"
+  503  git push -u origin main
+  504  git pull
+  505  git push -u origin main
+  506  git status
+  507  cd ~
+  508  git clone https://github.com/pearse1104/devopsCA2q2.git
+  509  ls
+  510  cd devopsCA2q2
+  511  ls -l
+  512  git remote -v
+  513  git remote set-url origin https://github.com/OskarKudzielko/DevOpsCA2q2.git
+  514  git status
+  515  nano bash-ci.yml
+  516  git status
+  517  git add bash-ci.yml 
+  518  git commit -m "Fixed bash-ci.yml"
+  519  git push -u origin main
+  520  nano index.html
+  521  git status
+  522  git add index.html
+  523  git commit -m "Added a space in index.html to push"
+  524  git push -u origin main
+  525  nano hello.sh
+  526  git status
+  527  git add hello.sh
+  528  git commit -m "Added a space in the hello.sh to push"
+  529  git push -u origin main
+  530  nano bash-ci.yml
+  531  git status
+  532  nano hello.sh
+  533  git status
+  534  git add hello.sh
+  535  git commit -m "Fixed missing shebang in hello.sh"
+  536  git push -u origin main
+  537  git pull
+  538  git config pull-rebase false
+  539  git config pull.rebase false
+  540  git status
+  541  git pull
+  542  git status
+  543  git push -u origin main
+  544  nano hello.sh
+  545  nano index.html
+  546  git status
+  547  git add index.html
+  548  git commit -m "Modified index checking if cicd runs"
+  549  git push -u origin main
+  550  nano hello.sh
+  551  git status
+  552  git add hello.sh
+  553  git commit -m "Modified hello.sh with a new line and a shebang, checking if cicd runs well"
+  554  git push -u origin main
+  555  nano bash-ci.yml
+  556  nano .github/workflows/bash-ci.yml
+  557  nano hello.sh
+  558  git status
+  559  git add hello.sh 
+  560  git commit -m "Fixed hello.sh with correct shebang"
+  561  git push -u origin main
+  562  nano .github/workflows/bash-ci.yml
+  563  git status
+  564  git add .github/workflows/bash-ci.yml
+  565  git commit -m "Changed push main to push BASH-CI in yml file"
+  566  git push -u origin main
+  567  git checkout -b BASH-CI
+  568  git status
+  569  nano hello.sh
+  570  git status
+  571  git add hello.sh
+  572  git commit -m "Modified hello.sh within bash-ci branch"
+  573  git push origin BASH-CI
+  574  git checkout main
+  575  git merge BASH-CI
+  576  git status
+  577  git push
+  578  git status
+  579  whoami > Me.txt
+  580  history > History.txt
